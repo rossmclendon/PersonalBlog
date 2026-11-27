@@ -1,0 +1,185 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBITA — Orbital Mechanics Sandbox &amp; Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="sim-canvas" aria-label="Orbital mechanics simulation canvas"></canvas>
+
+  <!-- Top-Left Brand, Presets & Challenges -->
+  <header class="hud-panel hud-top-left">
+    <nav class="blog-nav-row" aria-label="Site navigation">
+      <a class="blog-nav-link" href="{{ '/' | relative_url }}">&larr; Finite Thoughts</a>
+      <span class="blog-nav-sep" aria-hidden="true">/</span>
+      <a class="blog-nav-link" href="{{ '/projects/' | relative_url }}">Project Pages</a>
+    </nav>
+
+    <div class="brand-row">
+      <div class="brand-logo" aria-hidden="true">
+        <span class="logo-ring"></span>
+        <span class="logo-dot"></span>
+      </div>
+      <div>
+        <h1 class="brand-title">ORBITA</h1>
+        <p class="brand-sub">Newtonian Orbital Mechanics</p>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <label class="field-label" for="preset-select">System</label>
+      <select id="preset-select" class="hud-select" title="Load an orbital system preset">
+        <option value="solar">Solar System</option>
+        <option value="binary">Binary Stars</option>
+        <option value="figure8">Figure-8 Three-Body</option>
+        <option value="blackhole">Singularity Accretion</option>
+        <option value="empty">Empty Space</option>
+      </select>
+      <button id="btn-challenges" class="hud-btn accent-btn" title="Open Orbital Challenges">
+        Challenges
+      </button>
+    </div>
+  </header>
+
+  <!-- Top-Right Telemetry & Simulation Controls -->
+  <section class="hud-panel hud-top-right">
+    <div class="telemetry-strip">
+      <div class="stat">
+        <span class="stat-label">Bodies</span>
+        <span id="stat-bodies" class="stat-value">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Time</span>
+        <span id="stat-time" class="stat-value">0.0s</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Spawn Mass</span>
+        <span id="stat-spawn-mass" class="stat-value accent-amber">35</span>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <button id="btn-play-pause" class="hud-btn primary-btn" title="Pause / Resume (Space)">
+        Pause
+      </button>
+      <div class="speed-group" role="group" aria-label="Simulation speed">
+        <button class="hud-btn speed-btn" data-speed="0.25" title="0.25x Speed">¼×</button>
+        <button class="hud-btn speed-btn active" data-speed="1" title="1x Speed">1×</button>
+        <button class="hud-btn speed-btn" data-speed="2" title="2x Speed">2×</button>
+        <button class="hud-btn speed-btn" data-speed="4" title="4x Speed">4×</button>
+      </div>
+      <button id="btn-center" class="hud-btn" title="Re-center camera on center of mass (Home)">Center</button>
+      <button id="btn-reset" class="hud-btn" title="Reset current preset (R)">Reset</button>
+      <button id="btn-clear" class="hud-btn danger-btn" title="Clear all bodies (C)">Clear</button>
+    </div>
+
+    <div class="toggles-row">
+      <button id="toggle-trails" class="chip-btn active" title="Toggle orbital trails (T)">Trails</button>
+      <button id="toggle-grid" class="chip-btn active" title="Toggle spacetime gravity grid (G)">Gravity Grid</button>
+      <button id="toggle-vectors" class="chip-btn" title="Toggle velocity & gravity vectors (V)">Vectors</button>
+      <button id="toggle-barycenter" class="chip-btn" title="Toggle center of mass marker">Center of Mass</button>
+      <button id="toggle-collision" class="chip-btn active" title="Cycle collision mode: Merge / Bounce / Pass-through">Merge</button>
+      <button id="toggle-sound" class="chip-btn active" title="Toggle sound effects">Sound On</button>
+    </div>
+  </section>
+
+  <!-- Active Challenge Banner (shown when a challenge is active) -->
+  <aside id="challenge-banner" class="hud-panel challenge-banner hidden">
+    <div class="challenge-header">
+      <span class="challenge-badge">CHALLENGE</span>
+      <strong id="challenge-title">Stable Orbit</strong>
+      <button id="btn-exit-challenge" class="icon-close" title="Exit challenge">&times;</button>
+    </div>
+    <p id="challenge-goal" class="challenge-goal"></p>
+    <div class="progress-track">
+      <div id="challenge-progress-bar" class="progress-fill"></div>
+    </div>
+    <div class="challenge-footer">
+      <span id="challenge-status" class="challenge-status">0.0 / 2.0 orbits</span>
+      <button id="btn-next-challenge" class="hud-btn primary-btn hidden">Next Challenge</button>
+    </div>
+  </aside>
+
+  <!-- Challenge Picker Drawer -->
+  <aside id="challenge-drawer" class="hud-panel challenge-drawer hidden">
+    <div class="drawer-header">
+      <h2>Orbital Challenges</h2>
+      <button id="btn-close-drawer" class="icon-close" title="Close">&times;</button>
+    </div>
+    <div id="challenge-list" class="challenge-list"></div>
+  </aside>
+
+  <!-- Bottom-Left Selected Body Inspector -->
+  <aside id="inspector-panel" class="hud-panel hud-bottom-left hidden">
+    <div class="inspector-header">
+      <div class="inspector-title-wrap">
+        <span id="insp-dot" class="insp-dot"></span>
+        <div>
+          <div id="insp-name" class="insp-name">Body</div>
+          <div id="insp-class" class="insp-class">Rocky Planet</div>
+        </div>
+      </div>
+      <button id="btn-close-inspector" class="icon-close" title="Deselect">&times;</button>
+    </div>
+
+    <div class="inspector-grid">
+      <div class="insp-metric">
+        <span>Mass</span>
+        <strong id="insp-mass">0</strong>
+      </div>
+      <div class="insp-metric">
+        <span>Speed</span>
+        <strong id="insp-speed">0</strong>
+      </div>
+      <div class="insp-metric">
+        <span>Orbits</span>
+        <strong id="insp-orbits">0</strong>
+      </div>
+    </div>
+
+    <div class="inspector-actions">
+      <button id="btn-follow" class="hud-btn">Follow</button>
+      <button id="btn-circularize" class="hud-btn" title="Adjust velocity to circular orbit around dominant mass">Circularize</button>
+      <button id="btn-delete-body" class="hud-btn danger-btn" title="Delete body (Delete)">Delete</button>
+    </div>
+    <p class="inspector-hint">Tip: Hold <strong>Right-Click</strong> &amp; drag <strong>Up/Down</strong> on any body to change its mass.</p>
+  </aside>
+
+  <!-- Bottom-Center Controls Legend -->
+  <footer class="hud-panel controls-bar">
+    <div class="control-hint">
+      <kbd>Left-Click + Drag</kbd>
+      <span>Add &amp; launch object</span>
+    </div>
+    <span class="hint-sep"></span>
+    <div class="control-hint">
+      <kbd>Right-Click + Drag ↑↓</kbd>
+      <span>Increase / decrease mass</span>
+    </div>
+    <span class="hint-sep"></span>
+    <div class="control-hint">
+      <kbd>Scroll</kbd>
+      <span>Zoom</span>
+    </div>
+    <span class="hint-sep"></span>
+    <div class="control-hint">
+      <kbd>Middle-Drag</kbd> / <kbd>WASD</kbd>
+      <span>Pan</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="src/physics.js"></script>
+  <script src="src/presets.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
