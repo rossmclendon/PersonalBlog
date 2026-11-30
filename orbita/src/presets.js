@@ -336,6 +336,7 @@
       id: 'singularity',
       title: 'Forge a Black Hole',
       goalText: 'Hold Right-Click & drag UP on any object to grow its mass past 38,000 into a Black Hole, then orbit it!',
+      touchGoalText: 'Use Mass mode, the Mass slider, or Long-Press & drag UP on any object to grow its mass past 38,000 into a Black Hole, then orbit it!',
       setup(world) {
         world.clear();
         world.addBody({
@@ -352,9 +353,12 @@
         const bh = world.bodies.find((b) => b.tierInfo.tier === 'black_hole');
         if (!bh) {
           const maxMass = world.bodies.reduce((m, b) => Math.max(m, b.mass), 0);
+          const actionHint = Orbita.isTouchDevice
+            ? 'Grow a body past 38,000 mass'
+            : 'Right-drag UP on a body to reach 38,000 mass';
           return {
             progress: Math.min(0.6, (maxMass / 38000) * 0.6),
-            text: `Right-drag UP on a body to reach 38,000 mass (${Math.round(maxMass).toLocaleString()})`,
+            text: `${actionHint} (${Math.round(maxMass).toLocaleString()})`,
             completed: false
           };
         }

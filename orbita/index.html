@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ORBITA — Orbital Mechanics Sandbox &amp; Game</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -29,6 +29,9 @@ layout: null
         <h1 class="brand-title">ORBITA</h1>
         <p class="brand-sub">Newtonian Orbital Mechanics</p>
       </div>
+      <button id="btn-mobile-controls" class="hud-btn mobile-controls-toggle" aria-expanded="false" aria-controls="hud-controls-panel" title="Show or hide simulation controls">
+        Controls &#9662;
+      </button>
     </div>
 
     <div class="control-row">
@@ -47,7 +50,7 @@ layout: null
   </header>
 
   <!-- Top-Right Telemetry & Simulation Controls -->
-  <section class="hud-panel hud-top-right">
+  <section id="hud-controls-panel" class="hud-panel hud-top-right mobile-collapsed">
     <div class="telemetry-strip">
       <div class="stat">
         <span class="stat-label">Bodies</span>
@@ -142,15 +145,40 @@ layout: null
       </div>
     </div>
 
+    <div class="inspector-mass-control">
+      <div class="mass-slider-header">
+        <label for="insp-mass-slider">Adjust Mass</label>
+        <span id="insp-mass-tier" class="mass-slider-tier">Rocky Planet</span>
+      </div>
+      <input id="insp-mass-slider" class="mass-slider" type="range" min="0" max="1000" step="1" value="304" aria-label="Selected body mass" />
+    </div>
+
     <div class="inspector-actions">
       <button id="btn-follow" class="hud-btn">Follow</button>
       <button id="btn-circularize" class="hud-btn" title="Adjust velocity to circular orbit around dominant mass">Circularize</button>
       <button id="btn-delete-body" class="hud-btn danger-btn" title="Delete body (Delete)">Delete</button>
     </div>
-    <p class="inspector-hint">Tip: Hold <strong>Right-Click</strong> &amp; drag <strong>Up/Down</strong> on any body to change its mass.</p>
+    <p id="inspector-hint" class="inspector-hint">Tip: Hold <strong>Right-Click</strong> &amp; drag <strong>Up/Down</strong> on any body to change its mass.</p>
   </aside>
 
-  <!-- Bottom-Center Controls Legend -->
+  <!-- Spawn Mass Popover (for Touch / Mobile Dock) -->
+  <aside id="mass-popover" class="hud-panel mass-popover hidden" aria-label="Spawn mass controls">
+    <div class="mass-popover-header">
+      <span class="mass-popover-title">Spawn Mass</span>
+      <strong id="spawn-mass-readout" class="accent-amber">35 · Rocky Planet</strong>
+      <button id="btn-close-mass-popover" class="icon-close" title="Close">&times;</button>
+    </div>
+    <input id="spawn-mass-slider" class="mass-slider" type="range" min="0" max="1000" step="1" value="304" aria-label="Spawn mass" />
+    <div class="mass-preset-row">
+      <button class="chip-btn mass-preset-btn" data-mass="5">Asteroid</button>
+      <button class="chip-btn mass-preset-btn" data-mass="35">Planet</button>
+      <button class="chip-btn mass-preset-btn" data-mass="250">Giant</button>
+      <button class="chip-btn mass-preset-btn" data-mass="6500">Star</button>
+      <button class="chip-btn mass-preset-btn" data-mass="48000">Black Hole</button>
+    </div>
+  </aside>
+
+  <!-- Bottom-Center Controls Legend (Desktop) -->
   <footer class="hud-panel controls-bar">
     <div class="control-hint">
       <kbd>Left-Click + Drag</kbd>
@@ -172,6 +200,20 @@ layout: null
       <span>Pan</span>
     </div>
   </footer>
+
+  <!-- Bottom Thumb-Zone Dock (Phone / Touch Devices) -->
+  <nav id="touch-dock" class="hud-panel touch-dock" aria-label="Touch controls">
+    <div class="mode-group" role="group" aria-label="Touch interaction mode">
+      <button class="hud-btn mode-btn active" data-mode="launch">Launch</button>
+      <button class="hud-btn mode-btn" data-mode="mass">Mass</button>
+      <button class="hud-btn mode-btn" data-mode="pan">Pan</button>
+    </div>
+    <button id="btn-spawn-mass-pill" class="hud-btn accent-btn dock-mass-btn" aria-expanded="false" aria-controls="mass-popover" title="Adjust spawn mass">
+      m <span id="dock-spawn-mass">35</span>
+    </button>
+    <button id="btn-dock-play" class="hud-btn primary-btn dock-action-btn" title="Pause / Resume">Pause</button>
+    <button id="btn-dock-reset" class="hud-btn dock-action-btn" title="Reset preset">Reset</button>
+  </nav>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

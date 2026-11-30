@@ -594,10 +594,18 @@
         };
         const statusText = prediction ? stateLabels[prediction.orbitState] : '';
         const label = `v ${speed.toFixed(1)}  •  m ${formatMass(launch.mass)}${statusText ? `  •  ${statusText}` : ''}`;
-        this.drawFloatingPill(ctx, tipX + 14, tipY - 16, label, stateColor);
+        if (launch.isTouch) {
+          this.drawFloatingPill(ctx, tipX - 80, tipY - 58, label, stateColor);
+        } else {
+          this.drawFloatingPill(ctx, tipX + 14, tipY - 16, label, stateColor);
+        }
       } else {
         const label = `m ${formatMass(launch.mass)} (${tierInfo.label}) — Drag to launch`;
-        this.drawFloatingPill(ctx, start.x + r + 14, start.y - 12, label, '#94a3b8');
+        if (launch.isTouch) {
+          this.drawFloatingPill(ctx, start.x - 90, start.y - r - 48, label, '#94a3b8');
+        } else {
+          this.drawFloatingPill(ctx, start.x + r + 14, start.y - 12, label, '#94a3b8');
+        }
       }
     }
 
@@ -627,9 +635,11 @@
         ctx.restore();
       }
 
-      // Draw sleek vertical scale guide next to the body
-      const gaugeX = pos.x + r + (tierInfo.tier === 'black_hole' ? r * 0.9 : 0) + 20;
-      const gaugeY = pos.y;
+      // Draw sleek vertical scale guide next to the body (flip to left side if near right edge)
+      const radialOffset = r + (tierInfo.tier === 'black_hole' ? r * 0.9 : 0) + 20;
+      const flipLeft = pos.x + radialOffset + 24 > this.width;
+      const gaugeX = Math.max(18, Math.min(this.width - 18, flipLeft ? pos.x - radialOffset : pos.x + radialOffset));
+      const gaugeY = Math.max(70, Math.min(this.height - 90, pos.y));
       const gaugeH = 88;
       const logFrac = Math.max(0, Math.min(1, Math.log10(Math.max(1, mass)) / Math.log10(120000)));
 
@@ -658,10 +668,14 @@
       ctx.arc(gaugeX, fillTop, 5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Label pill
+      // Label pill (shifted above finger on touch screens)
       const prefix = massDrag.body ? 'Mass' : 'Spawn Mass';
       const label = `${prefix}: ${formatMass(mass)}  •  ${tierInfo.label}  (↑↓)`;
-      this.drawFloatingPill(ctx, gaugeX + 14, gaugeY - 14, label, '#fbbf24');
+      if (massDrag.isTouch) {
+        this.drawFloatingPill(ctx, pos.x - 100, gaugeY - gaugeH * 0.5 - 38, label, '#fbbf24');
+      } else {
+        this.drawFloatingPill(ctx, flipLeft ? gaugeX - 220 : gaugeX + 14, gaugeY - 14, label, '#fbbf24');
+      }
       ctx.restore();
     }
 
