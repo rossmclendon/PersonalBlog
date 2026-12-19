@@ -2,12 +2,11 @@
 title: '2024 Family Christmas Update'
 date: 2024-12-01 18:00:00
 permalink: /ChristmasUpdate2024/
-search: exclude
-hidden: true
+sitemap: false
+search: false
+noindex: true
+show_date: true
 classes: wide
-# published: false
-tags:
-  - family
 description: Catching up with the McLendons
 header:
   teaser: /assets/images/blog/FamilyChristmasUpdate2024/McLendonsGetATree2024.jpg
